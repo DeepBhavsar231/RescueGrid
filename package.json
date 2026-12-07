@@ -1,0 +1,21 @@
+{
+  "name": "rescuegrid",
+  "version": "1.0.0",
+  "description": "Intelligent Emergency Response & Rescue Allocation System (C11 DSA simulation)",
+  "private": true,
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "data": "node scripts/setup.js --data-only",
+    "build": "node scripts/build.js",
+    "start": "node backend/server.js",
+    "test": "node scripts/build.js --test",
+    "test:serve": "node tests/gen_synthetic.js && node tests/test_serve.js build/syn_nodes.csv build/syn_edges.csv",
+    "prestart": "node scripts/prestart.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

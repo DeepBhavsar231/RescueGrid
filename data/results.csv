@@ -1,0 +1,5 @@
+seed,strategy,teams,horizon_min,generated,completed,pending,active,completion_rate,avg_wait_min,avg_response_min,avg_critical_response_min,avg_wait_incl_pending_min,total_dist_km,avg_dist_km,utilization
+2025,FCFS,10,120.0,42,30,5,7,0.7143,5.2536,8.9528,10.2479,5.5926,107.7351,2.9118,0.5121
+2025,PRIORITY,10,120.0,42,29,6,7,0.6905,2.8917,8.2621,8.2511,5.7785,106.4748,2.9576,0.5174
+2025,FCFS,10,120.0,42,30,5,7,0.7143,5.2536,8.9528,10.2479,5.5926,107.7351,2.9118,0.5121
+2025,PRIORITY,10,120.0,42,29,6,7,0.6905,2.8917,8.2621,8.2511,5.7785,106.4748,2.9576,0.5174

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RescueGrid - Emergency Operations</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<aside class="side">
+  <div class="brand"><span class="logo">◈</span><div><b>RescueGrid</b><small>Bengaluru · academic simulation</small></div></div>
+  <nav id="nav">
+    <button data-view="command" class="on">Command Centre</button>
+    <button data-view="incidents">Emergency Management</button>
+    <button data-view="fleet">Rescue Fleet</button>
+    <button data-view="manage">Fleet Management</button>
+    <button data-view="lab">DSA Laboratory</button>
+    <button data-view="analytics">Performance Analytics</button>
+    <button data-view="results">Simulation Results</button>
+  </nav>
+  <p class="disclaimer">Academic simulation only. Not connected to any real emergency service.</p>
+</aside>
+<main>
+  <header class="top">
+    <div class="clock"><small>SIMULATION CLOCK</small><b id="clock">00:00:00</b><span id="state" class="pill">idle</span></div>
+    <div class="ctl">
+      <button id="bStart" class="primary">Start</button><button id="bPause">Pause</button><button id="bResume">Resume</button><button id="bReset">Reset</button>
+      <label>Seed <input id="seed" type="number" min="0" value="2025"></label><button id="bSeed" title="Generate new seed">New seed</button>
+      <label>Speed <select id="speed"><option>1</option><option>10</option><option>20</option><option selected>30</option></select>x</label>
+      <label>Strategy <select id="strategy"><option value="priority">Priority (max-heap)</option><option value="fcfs">FCFS baseline</option></select></label>
+      <button id="bDemo" class="accent">Run demo</button><button id="bCompare">Run FCFS vs Priority</button><a id="bCsv" class="btn" href="/api/results.csv">Export CSV</a>
+    </div>
+  </header>
+  <div id="banner" class="banner" hidden></div>
+
+  <section id="view-command" class="view on">
+    <div class="cards">
+      <div class="card"><small>Active incidents</small><b id="cActive">0</b></div>
+      <div class="card"><small>Waiting for a team</small><b id="cPending">0</b></div>
+      <div class="card"><small>Completed</small><b id="cDone">0</b></div>
+      <div class="card"><small>Teams free</small><b id="cFree">0 of 0</b></div>
+      <div class="card"><small>Generated</small><b id="cGen">0</b></div>
+    </div>
+    <div class="cmd-grid">
+      <div class="mapwrap"><div id="map"></div><div id="mapmsg" class="mapmsg" hidden></div></div>
+      <div class="rightcol">
+        <div class="panel"><h3>Incident queue <small>highest priority first</small></h3><div id="queue" class="list"></div></div>
+        <div class="panel"><h3>Live dispatch log</h3><div id="log" class="log"></div></div>
+      </div>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div class="panel" id="miniResults"><h3>Live results <small>computed by the C engine</small></h3><div id="miniMetrics" class="mm"></div></div>
+  </section>
+
+  <section id="view-incidents" class="view">
+    <div class="filters">
+      <label>Category <select id="fCat"><option value="">All</option><option>Medical</option><option>Accident</option><option>Fire</option><option>Police</option><option>Disaster</option></select></label>
+      <label>Severity <select id="fSev"><option value="">All</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></label>
+      <label>Status <select id="fStat"><option value="">All</option><option>Waiting for a team</option><option>Team assigned</option><option>Team at scene</option><option>Completed</option></select></label>
+    </div>
+    <div class="two"><div class="panel scroll"><table id="incTable"></table></div><div class="panel" id="incDetail"><h3>Incident detail</h3><p class="muted">Click a row to see the full priority calculation and why a team was chosen.</p></div></div>
+  </section>
+
+  <section id="view-manage" class="view">
+    <div class="panel fleet-head"><div><small class="muted">LIVE RESOURCE CONTROL</small><h2>Fleet management</h2><p class="muted">Add teams, reposition idle units or change their availability. Changes apply to the current simulation only.</p></div><button id="fmNew" class="primary">+ Add rescue team</button></div>
+    <div class="cards"><div class="card"><small>Total teams</small><b id="fmTotal">0</b></div><div class="card"><small>Available</small><b id="fmFree">0</b></div><div class="card"><small>On assignment</small><b id="fmBusy">0</b></div><div class="card"><small>Off duty</small><b id="fmOff">0</b></div></div>
+    <div id="fmNotice" class="panel muted">Start a simulation to manage its fleet.</div>
+    <div class="fleet-layout"><div class="panel scroll"><h3>Rescue units</h3><div class="fleet-filters"><label>Type <select id="fmFilter"><option value="">All types</option><option value="0">Ambulance</option><option value="1">Fire brigade</option><option value="2">Police unit</option><option value="3">Disaster rescue</option></select></label></div><table id="fmTable"></table></div>
+    <form id="fmForm" class="panel fleet-form"><h3 id="fmHeading">Add rescue team</h3><label>Team type<select id="fmType"><option value="0">Ambulance</option><option value="1">Fire brigade</option><option value="2">Police unit</option><option value="3">Disaster rescue</option></select></label><label>Road node index<input id="fmNode" type="number" min="0" required value="0"></label><button id="fmRandom" type="button">Choose random valid road node</button><small id="fmRange" class="muted"></small><label>Availability<select id="fmAvail"><option value="1">Available for dispatch</option><option value="0">Off duty</option></select></label><button id="fmSave" class="primary" type="submit">Add team</button><p id="fmFeedback" role="status"></p><small class="muted">Active assignments are protected. Up to 32 teams. Reset restores the seeded fleet; comparison runs remain independent.</small></form></div>
+  </section>
+  <section id="view-fleet" class="view"><div class="panel scroll"><table id="fleetTable"></table></div></section>
+
+  <section id="view-lab" class="view">
+    <p class="muted intro">Everything below shows the C engine’s actual data structures. The Windows edition runs a single-threaded event loop.</p>
+    <div class="lab" id="lab"></div>
+  </section>
+
+  <section id="view-analytics" class="view"><div id="chartsMsg" class="muted"></div><div class="charts" id="charts"></div>
+    <div class="panel"><h3>FCFS vs Priority <small id="cmpInfo">run a comparison to fill this table</small></h3><div id="cmpTable"></div></div></section>
+
+  <section id="view-results" class="view"><div class="panel"><h3>Saved results <small>data/results.csv - written by the C engine</small></h3><a class="btn" href="/api/results.csv">Download results.csv</a><div class="scroll" id="resTable"></div></div>
+    <div class="panel"><h3>Scenario configuration</h3><div id="cfg" class="muted"></div></div></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="map.js"></script><script src="visualizer.js"></script><script src="analytics.js"></script><script src="app.js"></script><script src="fleet.js"></script>
+</body></html>

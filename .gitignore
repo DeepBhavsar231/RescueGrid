@@ -1,0 +1,13 @@
+build/
+*.o
+node_modules/
+.venv/
+
+node_modules/
+.venv/
+build/
+__pycache__/
+.env
+.env.*
+*.exe
+*.bak
